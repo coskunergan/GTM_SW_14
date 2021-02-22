@@ -783,7 +783,25 @@ void Send_Command_Uart(void)
         else
 #endif
         {
-            if(Zone_Set_Step[zone] == _600W)
+            if(Zone_Set_Step[zone] == _350W)
+            {
+                sweden_case_timer[zone]++;
+                switch(sweden_case_timer[zone])
+                {
+                    case 0:
+                    case 1:
+                    case 2:
+                    case 3:
+                        uart_buffer[4] |= _1300W;
+                        break;
+                    case 4:
+                        sweden_case_timer[zone] = 0;
+                        break;
+                    default:
+                        break;
+                }
+            }
+            else if(Zone_Set_Step[zone] == _600W)
             {
                 sweden_case_timer[zone]++;
                 switch(sweden_case_timer[zone])
@@ -801,7 +819,7 @@ void Send_Command_Uart(void)
                     default:
                         break;
                 }
-            }
+            }            
             else
             {
                 uart_buffer[4] |= Zone_Set_Step[zone];
@@ -1462,21 +1480,27 @@ void Key_Procces(void)
         Key_Value = 0;
         j = 0;
         //---------- exKey Read ---------
-        i2cTouchKey_Read(&temp16_a, &temp16_d);
-        temp16 = 1;
-        for(i = 0; i < 9 ; i++)
+        if(i2cTouchKey_Read(&temp16_a, &temp16_d))
         {
-            if(temp16_a & temp16)
+            temp16 = 1;
+            for(i = 0; i < 9 ; i++)
             {
-                Key_Value = TouchKey_Table[i + KEY_BRIDGEA];
-                j++;
+                if(temp16_a & temp16)
+                {
+                    Key_Value = TouchKey_Table[i + KEY_BRIDGEA];
+                    j++;
+                }
+                if(temp16_d & temp16)
+                {
+                    Key_Value = TouchKey_Table[i + KEY_BRIDGED];
+                    j++;
+                }
+                temp16 <<= 1;
             }
-            if(temp16_d & temp16)
-            {
-                Key_Value = TouchKey_Table[i + KEY_BRIDGED];
-                j++;
-            }
-            temp16 <<= 1;
+        }
+        else
+        {
+            temp16_a = temp16_d = 0;
         }
         //--------------------------------
         for(i = 0; i < 32; i++)

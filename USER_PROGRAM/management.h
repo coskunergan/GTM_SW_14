@@ -31,25 +31,25 @@ static const uint8_t TouchKey_Table[] =
     KEY_SB7,        //9
     KEY_SB9,        //10
     KEY_SBA,        //11
-    KEY_WARM_C,     //12
+    KEY_LOCK,       //12
     0,              //13
-    KEY_DEC,        //14
-    KEY_INC,        //15
-    KEY_LOCK,       //16
-    KEY_ON_OFF,     //17
-    KEY_PAUSE,      //18
-    KEY_SC0,        //19
-    KEY_SC1,        //20
+    KEY_ON_OFF,     //14
+    KEY_PAUSE,      //15
+    KEY_WARM_C,     //16
+    KEY_SC0,        //17
+    KEY_SC1,        //18
+    KEY_SC3,        //19
+    KEY_SC5,        //20
     0,              //21
     0,              //22
-    KEY_SC3,        //23
-    KEY_SC5,        //24
+    KEY_SC7,        //23
+    KEY_SC9,        //24
     0,              //25
-    KEY_SC7,        //26
-    KEY_SC9,        //27
-    KEY_SCA,        //28
-    KEY_IGNORE,     //29
-    0,              //30
+    KEY_SCA,        //26
+    KEY_DEC,        //27
+    KEY_INC,        //28
+    KEY_TIMER,      //29
+    KEY_LOCK,       //30
     0,              //31
     KEY_IGNORE,     //32
     KEY_SAA,        //33

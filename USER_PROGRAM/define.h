@@ -7,7 +7,7 @@
  *  Author: Coskun ERGAN
  */
 
-#define SOFTWARE_VERSION  10
+#define SOFTWARE_VERSION  11
 #define HARDWARE_VERSION  10
 
 //---------------------------
@@ -119,19 +119,19 @@
 #define KEY_SB7        9
 #define KEY_SB9        10
 #define KEY_SBA        11
-#define KEY_WARM_C     12
-#define KEY_DEC        14
-#define KEY_INC        15
-#define KEY_LOCK       16
-#define KEY_ON_OFF     17
-#define KEY_PAUSE      18
-#define KEY_SC0        19
-#define KEY_SC1        20
-#define KEY_SC3        23
-#define KEY_SC5        24
-#define KEY_SC7        26
-#define KEY_SC9        27
-#define KEY_SCA        28
+#define KEY_LOCK       12
+#define KEY_ON_OFF     14
+#define KEY_PAUSE      15
+#define KEY_WARM_C     16
+#define KEY_SC0        17
+#define KEY_SC1        18
+#define KEY_SC3        19
+#define KEY_SC5        20
+#define KEY_SC7        23
+#define KEY_SC9        24
+#define KEY_SCA        26
+#define KEY_DEC        27
+#define KEY_INC        28
 #define KEY_TIMER      29
 #define KEY_BRIDGEA    32
 #define KEY_SAA        33
