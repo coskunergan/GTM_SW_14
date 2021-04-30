@@ -13,7 +13,7 @@ uint8_t Key_Value;
 uint8_t Slider_Value;
 System_t System;
 Global_Flag_t Flag;
-Zone_t Select_Zone = ZONE_NONE;
+Zone_t Select_Zone;
 Zone_Step_t Zone_Step[NUMBER_OF_ZONE];
 Zone_Error_t Zone_Errors[NUMBER_OF_ZONE];
 FlagStatus_t Zone_NoPan_Flag[NUMBER_OF_ZONE];
@@ -61,8 +61,16 @@ Warm_t OvenKeepWarm[NUMBER_OF_ZONE];
 /****************************************************************************/
 void System_Initalize(void) // 6 zone ok
 {
-    FanSpeed_Control(FAN_MAX, FAN1);
-    FanSpeed_Control(FAN_MAX, FAN2);
+    Fan_t fan;
+
+    Relay_Zero();
+
+    DelayMs(100);
+
+    for(fan = 0; fan < FAN_COUNT; fan++)
+    {
+        FanSpeed_Control(FAN_MAX, fan);
+    }
 
 #ifndef TEST_MODE
     Buzzer_Beep(START_BEEP_MS);
@@ -84,7 +92,6 @@ void System_Initalize(void) // 6 zone ok
     Start_Timer(IRDA_PROCCES_TIMER, IRDA_PROCCES_TIMEOUT);
 #endif
     Start_Timer(SYSTEM_SAFETY_TIMER, SYSTEM_SAFETY_TIMEOUT);
-    Relay_Zero();
     BACKLIGHT_LEDS_OFF();
     POWER_ICON_ON();
     CONTROL_LEDS_OFF();
@@ -707,9 +714,12 @@ void Zone_Procces(Zone_t zone) // 6 zone ok
                 Display_ContrastWrite(zone, 10);
                 break;
             default:
-                Display_IconWrite(zone, WARM_MIN_ICON, SET);
-                Display_IconWrite(zone, WARM_MID_ICON, SET);
-                Display_IconWrite(zone, WARM_MAX_ICON, SET);
+                if(Opening_Concerto[zone] == 11)
+                {
+                    Display_IconWrite(zone, WARM_MIN_ICON, SET);
+                    Display_IconWrite(zone, WARM_MID_ICON, SET);
+                    Display_IconWrite(zone, WARM_MAX_ICON, SET);
+                }
                 break;
         }
         //--------------------------------
@@ -740,6 +750,7 @@ void Send_Command_Uart(void)
     uint8_t uart_buffer[9];
     uint16_t crc;
     static uint8_t sweden_case_timer[NUMBER_OF_ZONE] = {0, 0, 0, 0};
+    static uint8_t sweden_case_begin[NUMBER_OF_ZONE] = {0, 0, 0, 0};
 
     if(zone > (NUMBER_OF_ZONE - 1))
     {
@@ -785,7 +796,14 @@ void Send_Command_Uart(void)
         {
             if(Zone_Set_Step[zone] == _350W)
             {
-                sweden_case_timer[zone]++;
+                if(sweden_case_begin[zone] < 3)
+                {
+                    sweden_case_begin[zone]++;
+                }
+                else
+                {
+                    sweden_case_timer[zone]++;
+                }
                 switch(sweden_case_timer[zone])
                 {
                     case 0:
@@ -803,7 +821,14 @@ void Send_Command_Uart(void)
             }
             else if(Zone_Set_Step[zone] == _600W)
             {
-                sweden_case_timer[zone]++;
+                if(sweden_case_begin[zone] < 3)
+                {
+                    sweden_case_begin[zone]++;
+                }
+                else
+                {
+                    sweden_case_timer[zone]++;
+                }
                 switch(sweden_case_timer[zone])
                 {
                     case 0:
@@ -819,9 +844,10 @@ void Send_Command_Uart(void)
                     default:
                         break;
                 }
-            }            
+            }
             else
             {
+                sweden_case_begin[zone] = 0;
                 uart_buffer[4] |= Zone_Set_Step[zone];
             }
         }
@@ -1044,12 +1070,7 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             Start_Timer(ALARM_TONE_TIMER, ALARM_TONE_TIMEOUT);
             break;
         case ALARM_TONE_TIMER:
-            if(Alarm_Repeat_Counter)
-            {
-                Alarm_Repeat_Counter--;
-                Buzzer_Beep(ALARM_BEEP_MS);
-                Start_Timer(ALARM_TONE_TIMER, ALARM_TONE_TIMEOUT);
-            }
+            Buzzer_Beep(ALARM_BEEP_MS);
             break;
         case SYSTEM_OFF_TIMER:
             if(System != SYSTEM_OFF)
@@ -1078,6 +1099,19 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             break;
         case SECOND_PROCCES_TIMER:
             Start_Timer(SECOND_PROCCES_TIMER, SECOND_PROCCES_TIMEOUT);
+            for(zone = 0; zone < NUMBER_OF_ZONE; zone++)
+            {
+                if(BarDisplaySeep_Timer[zone])
+                {
+                    BarDisplaySeep_Timer[zone]--;
+                }
+            }
+            if(Alarm_Repeat_Counter)
+            {
+                Alarm_Repeat_Counter--;
+                Buzzer_Beep(ALARM_BEEP_MS);
+                Start_Timer(ALARM_TONE_TIMER, ALARM_TONE_TIMEOUT);
+            }
             Fan_Procces();
             KeepWarm_Procces();
             //------------ TEST -------------
@@ -1090,21 +1124,14 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             break;
         case ZONE_STATE_PROCCES_TIMER:
             Start_Timer(ZONE_STATE_PROCCES_TIMER, ZONE_STATE_PROCCES_TIMEOUT);
-            disableinterrupt();
+            //disableinterrupt();
             for(zone = 0; zone < NUMBER_OF_ZONE; zone++)
             {
                 Zone_Procces(zone);
             }
-            enableinterrupt();
+            //enableinterrupt();
             break;
         case DISPLAY_FLIP_TIMER:
-            for(zone = 0; zone < NUMBER_OF_ZONE; zone++)
-            {
-                if(BarDisplaySeep_Timer[zone])
-                {
-                    BarDisplaySeep_Timer[zone]--;
-                }
-            }
             Start_Timer(DISPLAY_FLIP_TIMER, DISPLAY_FLIP_TIMEOUT);
             Flag.Display_Flip = !Flag.Display_Flip;
             break;
@@ -1270,32 +1297,22 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
             break;
         case TIME_DISPLAY_PROCCES_TIMER:
             Start_Timer(TIME_DISPLAY_PROCCES_TIMER, TIME_DISPLAY_PROCCES_TIMEOUT);
-            disableinterrupt();
+            //disableinterrupt();
             Time_Display_Procces();
-            enableinterrupt();
+            //enableinterrupt();
             break;
             case_group(POWER_REDUCTION_TIMER):
                 zone = timer_id - ZONE1_POWER_REDUCTION_TIMER;
-            if(Zone_Step[zone] == STEP_B)
-            {
-                Zone_Step[zone] = STEP_9;
-            }
-            if(Zone_Reduction[zone] == 0)
-            {
-                Zone_Reduction[zone] = 2;
-                Start_Timer(timer_id, POWER_REDUCTION_TIMEOUT);
-            }
-            else if(Zone_Reduction[zone] == 2)
-            {
-                Zone_Reduction[zone] = 3;
-                Start_Timer(timer_id, POWER_REDUCTION_TIMEOUT);
-            }
-            else
+            if(Zone_Step[zone] >= STEP_9)
             {
                 Start_Timer(timer_id, POWER_REDUCTION_TIMEOUT);
-                if(Zone_Step[zone] < STEP_9)
+                if(Zone_Reduction[zone] == 0)
                 {
-                    Zone_Reduction[zone] = 0;
+                    Zone_Reduction[zone] = 2;
+                }
+                else if(Zone_Reduction[zone] == 2)
+                {
+                    Zone_Reduction[zone] = 3;
                 }
             }
             break;
@@ -1443,13 +1460,16 @@ void Event_Scheduled_Timer(Timers_t timer_id) // 6 zone ok
                         if((Zone_Dedect_State[i] == 0) ||
                                 (Zone_Dedect_State[j] == 0))
                         {
-                            BridgeFlag.Value &= ~(1 << zone); // releated RESET
-                            BarDisplaySeep_Timer[i] = 0;
-                            BarDisplaySeep_Timer[j] = 0;
-                            OvenKeepWarm[i] = NO_WARM;
-                            OvenKeepWarm[j] = NO_WARM;
-                            Zone_Step[i] = STEP_0;
-                            Zone_Step[j] = STEP_0;
+                            if(BridgeFlag.Value & (1 << zone))
+                            {
+                                BridgeFlag.Value &= ~(1 << zone); // releated RESET
+                                BarDisplaySeep_Timer[i] = 0;
+                                BarDisplaySeep_Timer[j] = 0;
+                                OvenKeepWarm[i] = NO_WARM;
+                                OvenKeepWarm[j] = NO_WARM;
+                                Zone_Step[i] = STEP_0;
+                                Zone_Step[j] = STEP_0;
+                            }
                             Bridge_Activate_State[zone] = 0;
                         }
                         break;

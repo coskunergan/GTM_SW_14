@@ -1090,8 +1090,8 @@ message '***********************************************************************
                         MOV     HIRCC,A
 
                         ;-WDT INITIAL USE 125/500MS WHEN ENABLE POWER SAVE MODE
-                      ;;MOV     A,01010011B     ;500   MS
-                        MOV     A,01010010B     ;125   MS
+                        MOV     A,01010011B     ;500   MS
+                      ;;MOV     A,01010010B     ;125   MS
                         MOV     WDTC,A
                         ;-IF POWER SAVING MODE ENABLE
                         if      PowerSave==1

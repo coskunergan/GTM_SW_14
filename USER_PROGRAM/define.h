@@ -7,7 +7,7 @@
  *  Author: Coskun ERGAN
  */
 
-#define SOFTWARE_VERSION  11
+#define SOFTWARE_VERSION  12
 #define HARDWARE_VERSION  10
 
 //---------------------------
@@ -97,7 +97,7 @@
 #define KEY_LONG_PRESS_TIMEOUT 		_MSEC(1500)
 #define KEY_LOCK_DISPLAY_TIMEOUT 	_SEC(1)
 #define MULTI_KEY_PRESS_TIMEOUT         _SEC(10)
-#define ALARM_TONE_TIMEOUT 		_SEC(1)
+#define ALARM_TONE_TIMEOUT 		_MSEC(200)
 #define VERSION_SHOW_TIMEOUT 		_SEC(1)
 #define FAST_KEY_TIMEOUT		_MSEC(500)
 #define POWER_LIMIT_PROCCES_TIMEOUT     _MSEC(500)
@@ -108,7 +108,7 @@
 #define BRIDGE_ACTIVATE_TIMEOUT		_SEC(1)
 #define KEY_POWER_ICON_CHANGE_TIMEOUT   _SEC(5)
 
-#define BAR_SLEEP_TIMEOUT       90 // 45 sec
+#define BAR_SLEEP_TIMEOUT       45 // sec
 #define ALARM_REPEAT_VALUE	30
 
 #define KEY_WARM_B     2
