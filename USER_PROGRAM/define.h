@@ -26,6 +26,7 @@
 
 //#define IRDA_CONTROL_ACTIVE
 #define PAN_DEDECT_ACTIVE
+#define POWER_SELECTION_ACTIVE
 
 //---------------------------
 #define NUMBER_OF_BRIDGE 2 // aktif olmasa bile bridge opsiyon degeri girilmeli!
@@ -78,7 +79,7 @@
 
 #define KEY_BEEP_MS   		200
 #define START_BEEP_MS   	500
-#define ALARM_BEEP_MS   	500
+#define ALARM_BEEP_MS   	100
 #define FAIL_BEEP_MS		2000
 #define DEFAULT_TIME_VALUE 	10
 
@@ -174,6 +175,8 @@
 #define KEY_FAIL       66
 #define KEY_VERSION    67
 #define KEY_IGNORE     0
+
+#define KEY_POWER      68
 
 #define disableinterrupt() 	_emi=0
 #define enableinterrupt() 	_emi=1
